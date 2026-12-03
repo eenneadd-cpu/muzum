@@ -86,4 +86,29 @@ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=nu
 async function loadApi(){try{const r=await fetch('/api/events',{cache:'no-store'});if(!r.ok)throw Error('API unavailable');const j=await r.json();if(!Array.isArray(j.items))throw Error('invalid');if(!j.items.length){showMessage('Сервер подключён, но его каталог пуст. Показан редакционный снимок от 03.12.2026.');return;}const a=j.items.filter(x=>x.title&&x.source_url).map((x,i)=>({id:String(x.id||'api-'+i),title:x.title,venue:x.venue||x.source||'Музей',category:directions.some(d=>d[0]===x.kind)?x.kind:'Выставки',start:x.start_date||null,end:x.end_date||null,address:x.address||'',description:x.description||'',url:x.source_url,benefit:x.benefit||'Не уточнено',verified:x.reviewed_at?.slice(0,10)||'Нет данных',image_url:x.image_url||null,image_rights:x.image_rights||'not cleared',image_alt:x.image_alt||'',era:['modern','classic','both'].includes(x.era)?x.era:'both'}));if(a.length){state.events=a;showMessage('Подключён опубликованный редакционный каталог API. Сведения проверяйте по ссылкам организаторов.');render()}}catch{showMessage('Редакционный каталог проверен 3 декабря 2026 года по официальным афишам. Обновление в режиме реального времени пока не подключено.')}}
 // Initial map is an accessible external link, not an iframe.
 state.picked=state.events[0]||null;if(state.picked){$('#mapTitle').textContent=state.picked.venue;$('#mapAddress').textContent=state.picked.address;$('#mapLink').href='https://yandex.ru/maps/?text='+encodeURIComponent(state.picked.address)}navigate('home');loadApi();
+</script><script>
+/* MUZUM standalone navigation guard: sections must remain accessible even if optional modules fail. */
+(function(){
+  function openSection(id){
+    var ids=['home','events','map','mine'];
+    if(ids.indexOf(id)<0)return;
+    document.querySelectorAll('.screen').forEach(function(el){el.classList.toggle('active',el.id===id);el.hidden=el.id!==id;});
+    document.querySelectorAll('[data-view]').forEach(function(el){el.classList.toggle('active',el.dataset.view===id);});
+    if(id==='map'){
+      var m=document.getElementById('leafletMap');
+      try{if(typeof initMap==='function')initMap();}catch(e){if(m)m.innerHTML='<p style="padding:20px;background:#fff;color:#222">Карта временно недоступна. Адрес и маршрут доступны ниже.</p>';}
+      try{if(typeof leafletInstance!=='undefined'&&leafletInstance)setTimeout(function(){leafletInstance.invalidateSize()},200)}catch(e){}
+    }
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('[data-view]');
+    if(btn){e.preventDefault();e.stopImmediatePropagation();openSection(btn.dataset.view);return;}
+    var c=e.target.closest('[data-direction]');
+    if(c){e.preventDefault();try{if(typeof state!=='undefined'){state.category=c.dataset.direction;state.era='all';if(typeof render==='function')render()}}catch(err){}openSection('events');}
+  },true);
+  window.MUZUM_openSection=openSection;
+  document.querySelectorAll('.screen').forEach(function(el){el.hidden=el.id!=='home';});
+  document.querySelectorAll('[data-view]').forEach(function(el){el.classList.toggle('active',el.dataset.view==='home')});
+})();
 </script></body></html>
