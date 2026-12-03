@@ -108,6 +108,7 @@ state.picked=state.events[0]||null;if(state.picked){$('#mapTitle').textContent=s
     if(c){e.preventDefault();try{if(typeof state!=='undefined'){state.category=c.dataset.direction;state.era='all';if(typeof render==='function')render()}}catch(err){}openSection('events');}
   },true);
   window.MUZUM_openSection=openSection;
+  try{if(typeof render==='function')render()}catch(e){console.error('MUZUM catalog initialization:',e);var m=document.getElementById('dataState');if(m)m.textContent='Ошибка инициализации афиши: '+String(e.message||e)}
   document.querySelectorAll('.screen').forEach(function(el){el.hidden=el.id!=='home';});
   document.querySelectorAll('[data-view]').forEach(function(el){el.classList.toggle('active',el.dataset.view==='home')});
 })();
