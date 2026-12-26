@@ -11,7 +11,7 @@ window.MUZUMCulture=(()=>{
  const storeKey='muzum-culture-osm-v1-', savedKey='muzum-culture-pinned-v1';
  const maxCacheAge=7*86400000, maxCacheCities=8;
  let db,meta, centers, api, curCity='', box, cultureKind='all', own='all', page=24, pendingCity='', messageByCity={}, localRows={}, pinned={}, cityCache={};
- const el=(id)=>document.getElementById(id);
+ const el=(id)=>document.getElementById(id)||box?.querySelector('#'+id);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function read(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}}
  function write(k,x){try{localStorage.setItem(k,JSON.stringify(x));return true}catch{return false}}
