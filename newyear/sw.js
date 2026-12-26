@@ -1,8 +1,8 @@
 /* MUZUM offline catalogue – same-origin only, network first. */
-const CACHE='muzum-newyear-pwa-v1', PREFIX='muzum-newyear-pwa-';
+const CACHE='muzum-newyear-pwa-v2', PREFIX='muzum-newyear-pwa-';
 const SCOPE=new URL(self.registration.scope);
 const HOME=new URL('./',SCOPE).href;
-const ASSETS=['cover-family-2027.jpg','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'].map(x=>new URL(x,SCOPE).href);
+const ASSETS=['cover-family-2027.jpg','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','culture-seed.js','culture.js'].map(x=>new URL(x,SCOPE).href);
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
